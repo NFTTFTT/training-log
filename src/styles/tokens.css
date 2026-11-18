@@ -1,0 +1,21 @@
+:root {
+  --chalk: #F3F4F1;
+  --paper: #FFFFFF;
+  --iron: #23272B;
+  --ink2: #4A5157;
+  --steel: #8C969D;
+  --rule: #DADDDA;
+  --violet: #5C3BDB;
+  --violet-bg: #EFEBFF;
+  --violet-ink: #3B22A6;
+  --ok: #2E9A5E;
+  --rp: #E2A11B;
+  --miss: #D5533D;
+  --plan: #E3E6E2;
+  --drop: #A0A8AE;
+  --font-num: "Barlow Condensed", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-zh: "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --radius: 10px;
+  --tap: 40px;
+  color-scheme: light;
+}

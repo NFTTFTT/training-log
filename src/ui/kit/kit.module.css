@@ -1,0 +1,85 @@
+/* 小方块 */
+.mini { display: inline-flex; align-items: center; gap: 2px; flex: none; vertical-align: middle; }
+.mq { display: inline-block; width: 9px; height: 16px; border-radius: 2px; flex: none; }
+.mqGap { margin-right: 3px; }
+.mqRp { display: inline-block; width: 3px; height: 22px; border-radius: 2px; background: var(--iron); margin: 0 2px; flex: none; }
+.mini-sm .mq { width: 6px; height: 10px; border-radius: 1.5px; }
+.mini-sm .mqRp { height: 14px; width: 2px; margin: 0 1px; }
+.mini-xs { gap: 1px; }
+.mini-xs .mq { width: 4px; height: 8px; border-radius: 1px; }
+.mini-xs .mqGap { margin-right: 2px; }
+.mini-xs .mqRp { height: 11px; width: 2px; margin: 0 1px; }
+.t-ok { background: var(--ok); }
+.t-rp { background: var(--rp); }
+.t-miss { background: var(--miss); }
+.t-plan { background: var(--plan); }
+.t-drop { background: var(--drop); }
+
+/* 弹力绳小圆点 */
+.bds { display: inline-flex; gap: 2px; margin-left: 4px; vertical-align: middle; }
+.bds i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+
+/* 弹力绳大按钮 */
+.bandPill {
+  height: 64px; min-width: 0; border-radius: 32px; border: 2.5px solid var(--c); background: var(--t);
+  display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--iron); padding: 0 10px;
+}
+.bandPill span { font-size: 26px; font-weight: 700; }
+.bandPill small { font-size: 13px; color: var(--ink2); }
+.bandPill.on { background: var(--c); color: var(--k); }
+.bandPill.on small { color: var(--k); opacity: .85; }
+.bandPillSm { height: 44px; border-radius: 22px; min-width: 56px; }
+.bandPillSm span { font-size: 20px; }
+
+/* 分段选择 */
+.seg { display: inline-flex; padding: 3px; border-radius: 11px; background: #EEF0ED; flex: none; }
+.seg button { height: 38px; padding: 0 12px; border-radius: 9px; font-size: 13px; color: var(--ink2); white-space: nowrap; background: none; border: 0; }
+.seg button.on { background: var(--paper); color: var(--iron); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.segBig button { height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* − 数字 + */
+.stepper { display: inline-flex; align-items: center; gap: 8px; }
+.stepper button {
+  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--rule); background: var(--paper);
+  display: grid; place-items: center; color: var(--iron);
+}
+.stepper button:disabled { opacity: .3; }
+.stepVal { font-size: 26px; font-weight: 600; min-width: 52px; text-align: center; line-height: 1; }
+.stepUnit { font-size: 14px; color: var(--ink2); }
+.stepperBig .stepVal { font-size: 34px; font-weight: 700; min-width: 64px; }
+
+/* 开关 */
+.toggleRow { display: flex; align-items: center; gap: 14px; }
+.toggleText { flex: 1; min-width: 0; }
+.toggleText b { font-size: 15px; display: block; }
+.toggleText small { display: block; font-size: 13px; color: var(--steel); margin-top: 2px; }
+.tg { width: 52px; height: 40px; border: 0; background: none; position: relative; flex: none; padding: 0; }
+.tg::before { content: ''; position: absolute; left: 0; top: 5px; width: 52px; height: 30px; border-radius: 15px; background: #D5D9D5; transition: background .15s; }
+.tg i { position: absolute; top: 8px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left .15s; }
+.tg.on::before { background: var(--violet); }
+.tg.on i { left: 25px; }
+
+/* 提示条 */
+.toasts { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
+.toast {
+  pointer-events: auto; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 0;
+  background: var(--iron); color: #fff; font-size: 15px; box-shadow: 0 10px 28px rgba(20, 23, 26, .28); white-space: nowrap;
+}
+.toastAction { background: var(--violet); font-weight: 700; }
+
+/* 确认框 */
+.scrim { position: fixed; inset: 0; background: rgba(20, 23, 26, .32); display: grid; place-items: center; z-index: 90; padding: 16px; }
+.dialog { width: min(440px, 100%); background: var(--paper); border-radius: 16px; padding: 20px 20px 16px; box-shadow: 0 20px 50px rgba(20, 23, 26, .3); }
+.dialogText { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 1.45; }
+.dialogDetail { font-size: 14px; color: var(--ink2); margin-bottom: 4px; }
+.dialogActions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.btnGhost { height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rule); background: var(--paper); font-size: 15px; }
+.btnPrimary { height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--violet); color: #fff; font-size: 16px; font-weight: 700; }
+.btnDanger { height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--miss); color: #fff; font-size: 16px; font-weight: 700; }
+
+/* 画面顶栏 */
+.pageHd { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--paper); border-bottom: 1px solid var(--rule); min-width: 0; }
+.backBtn { height: 42px; padding: 0 12px 0 8px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink2); white-space: nowrap; flex: none; }
+.backBtn span { font-size: 22px; line-height: 1; margin-top: -2px; }
+.pageTitle { margin: 0; font-size: 19px; font-weight: 700; white-space: nowrap; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.grow { flex: 1; }
