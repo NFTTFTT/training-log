@@ -1,6 +1,6 @@
 export type EquipmentKind = 'barbell' | 'dumbbell' | 'band';
 export type BandUse = 'solo' | 'assist';
-export type PainPart = '肩' | '肘' | '腕' | '下背' | '膝';
+export type PainPart = '肩' | '肘' | '腕' | '背部' | '膝';
 export type Feel = 0 | 1 | 2 | 3;                 // 轻松 正好 吃力 力竭
 export type GoalType = 'keep' | 'smooth' | 'mid' | 'all';
 export type Outcome = 'ok' | 'rp' | 'miss';

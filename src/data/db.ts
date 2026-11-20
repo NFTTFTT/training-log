@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { renameLegacyPainParts } from '../domain/legacy';
 import type { AppMeta, Equipment, Plan, Session } from '../domain/types';
 
 export type EquipmentRow = { id: 'main' } & Equipment;
@@ -18,6 +19,15 @@ export class TrainingDB extends Dexie {
       sessions: 'id, startedAt, status',
       meta: 'id',
     });
+    // 第 2 版：表不变；把旧记录里的“下背”改成“背部”
+    this.version(2).stores({
+      equipment: 'id',
+      plans: 'id, archived',
+      sessions: 'id, startedAt, status',
+      meta: 'id',
+    }).upgrade(tx => tx.table<Session, string>('sessions').toCollection().modify((s, ref) => {
+      ref.value = renameLegacyPainParts(s);
+    }));
   }
 }
 

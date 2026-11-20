@@ -73,7 +73,7 @@ export const DEFAULT_PLANS: Plan[] = [
 export const DEFAULT_META: AppMeta = { rotation: ['plan-a', 'plan-b'], lastExportAt: null, persistNoticeShown: false };
 
 export const REST_OPTIONS: string[] = ['30 秒', '30~45 秒', '45~60 秒', '1~2 分钟', '2~3 分钟'];
-export const PAIN_PARTS: PainPart[] = ['肩', '肘', '腕', '下背', '膝'];
+export const PAIN_PARTS: PainPart[] = ['肩', '肘', '腕', '背部', '膝'];
 export const FEEL_LABELS: string[] = ['轻松', '正好', '吃力', '力竭'];
 export const GOAL_ORDER: { type: GoalType; label: string }[] = [
   { type: 'keep', label: '保持不变' },

@@ -18,10 +18,10 @@ export function segmentsText(reps: number, rpAfter: number[]): string {
   return segments(reps, rpAfter).join('‖');
 }
 
-/** 绿：次数够、没 RP、没借力；黄：次数够但 RP 或借力；红：次数不够 */
+/** 绿：次数够、目标次数之前没 RP、没借力；黄：次数够但目标次数之前 RP 或借力；红：次数不够 */
 export function setOutcome(s: Pick<SetRecord, 'reps' | 'rpAfter' | 'flags'>, target: number): Outcome {
   if (s.reps < target) return 'miss';
-  if (validRp(s.reps, s.rpAfter).length > 0 || s.flags.cheat) return 'rp';
+  if (validRp(s.reps, s.rpAfter).some(r => r < target) || s.flags.cheat) return 'rp';
   return 'ok';
 }
 

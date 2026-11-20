@@ -1,4 +1,5 @@
 import { localDate } from '../domain/dates';
+import { renameLegacyPainParts } from '../domain/legacy';
 import type { AppMeta, Equipment, Plan, Session } from '../domain/types';
 import type { TrainingDB } from './db';
 import { getEquipment, getMeta } from './repo';
@@ -50,9 +51,9 @@ function shapeOk(raw: Record<string, unknown>): boolean {
   return eqOk && plansOk && sessionsOk && metaOk;
 }
 
-/** 旧版本导出的文件升级到现在的版本（现在只有第 1 版） */
+/** 旧版本导出的文件升级到现在的版本（现在只有第 1 版）。“下背”→“背部”不管版本号都转 */
 function upgrade(data: BackupFile): BackupFile {
-  return { ...data, schemaVersion: SCHEMA_VERSION };
+  return { ...data, schemaVersion: SCHEMA_VERSION, sessions: data.sessions.map(renameLegacyPainParts) };
 }
 
 export function parseBackup(text: string): { ok: true; data: BackupFile } | { ok: false; reason: 'unreadable' | 'not-ours' | 'newer' } {
