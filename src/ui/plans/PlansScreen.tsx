@@ -186,7 +186,7 @@ export function PlansScreen() {
           okLabel="合在一起" onOk={() => commit(withRename(ask.oldName, ask.name, ask.next))} onCancel={() => setAsk(null)} />
       )}
       {ask?.kind === 'rename' && (
-        <ConfirmDialog text="以前的记录也一起改名？" detail={`「${ask.oldName}」的记录会改成「${ask.name}」，历史不会断开。`}
+        <ConfirmDialog text="以前的记录也一起改名？" detail={`「${ask.oldName}」的记录会改成「${ask.name}」，历史不会断开。如果是换了练法（比如深蹲换成分腿蹲），选“只改计划”，旧记录留在原来的名字下。`}
           okLabel="一起改" cancelLabel="只改计划"
           onOk={() => commit(withRename(ask.oldName, ask.name, ask.next))}
           onCancel={() => commit(savePlan(db, ask.next))}

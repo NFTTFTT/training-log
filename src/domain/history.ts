@@ -3,7 +3,11 @@ import { normalizeName, sameName } from './names';
 import { setOutcome, topSet, worstOutcome } from './setRules';
 import type { BandRef, ExerciseEntry, Feel, Outcome, Plan, Session, SetRecord } from './types';
 
-export interface HistoryPoint { sessionId: string; date: string; total: number; outcome: Outcome; feel: Feel | null; sets: SetRecord[] }
+export interface HistoryPoint {
+  sessionId: string; date: string; total: number; outcome: Outcome; feel: Feel | null; sets: SetRecord[];
+  /** 从这次起换了练法 */
+  variantStart: boolean;
+}
 
 const DAY = 86400000;
 
@@ -31,12 +35,18 @@ export function historyPoints(sessions: Session[], name: string, range: 'm1' | '
     if (!top || !top.load || !outcome) continue;
     out.push({
       sessionId: s.id, date: s.date, total: top.load.total, outcome, feel: entry.feel,
-      sets: entry.sets.filter(x => x.done), at: s.startedAt,
+      sets: entry.sets.filter(x => x.done), variantStart: entry.variantStart === true, at: s.startedAt,
     });
   }
   return out
     .sort((a, b) => (a.date === b.date ? a.at - b.at : a.date < b.date ? -1 : 1))
     .map(({ at: _at, ...p }) => p);
+}
+
+/** 现在这种练法从第几个点开始：最后一个带“换练法”标记的点（第一个点上的标记不算），没有就是 0 */
+export function variantFrom(points: HistoryPoint[]): number {
+  for (let i = points.length - 1; i > 0; i--) if (points[i].variantStart) return i;
+  return 0;
 }
 
 /** 最近练过的几次（至少做完一组的训练），新的在前；strip 是每个做过的动作的最差结果 */

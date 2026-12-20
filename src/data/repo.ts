@@ -105,3 +105,12 @@ export async function renameExercise(d: TrainingDB, oldName: string, newName: st
     }
   });
 }
+
+/** 打上或去掉“从这次起换了练法”：只改这次训练里这个名字的动作 */
+export async function setVariantStart(d: TrainingDB, sessionId: string, name: string, on: boolean): Promise<void> {
+  await d.transaction('rw', d.sessions, async () => {
+    const s = await d.sessions.get(sessionId);
+    if (!s) return;
+    await d.sessions.put({ ...s, entries: s.entries.map(e => (sameName(e.name, name) ? { ...e, variantStart: on } : e)) });
+  });
+}

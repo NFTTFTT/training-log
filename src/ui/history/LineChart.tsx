@@ -1,10 +1,12 @@
 import { daysBetween, monthDay } from '../../domain/dates';
-import type { HistoryPoint } from '../../domain/history';
+import { variantFrom, type HistoryPoint } from '../../domain/history';
 import { fmt } from '../../domain/num';
 import type { Outcome } from '../../domain/types';
 
 const STEPS = [1, 2, 2.5, 5, 10, 20];
 const COLOR: Record<Outcome, string> = { ok: '#2E9A5E', rp: '#E2A11B', miss: '#D5533D' };
+/** 换练法之前的旧点和旧线 */
+const OLD = '#B4BBC0';
 
 /** 纵轴刻度步长：从 [1, 2, 2.5, 5, 10, 20] 里取第一个让刻度不超过 6 段的 */
 export function tickStep(min: number, max: number): number {
@@ -15,8 +17,8 @@ export function tickStep(min: number, max: number): number {
   return s;
 }
 
-function Marker({ outcome, x, y }: { outcome: Outcome; x: number; y: number }) {
-  const c = COLOR[outcome];
+function Marker({ outcome, x, y, muted }: { outcome: Outcome; x: number; y: number; muted: boolean }) {
+  const c = muted ? OLD : COLOR[outcome];
   if (outcome === 'ok') return <circle data-shape="circle" cx={x} cy={y} r={5.5} fill={c} stroke="#fff" strokeWidth={2} />;
   if (outcome === 'rp') {
     const r = 7;
@@ -54,6 +56,10 @@ export function LineChart({ points, selected, onSelect, width: W, height: H }: {
   const labelEvery = Math.max(1, Math.ceil(points.length / 6));
   const last = points[points.length - 1];
   const sel = points[selected];
+  // 每个“换练法”标记（第一个点上的不算）把线断开；最后一条分界线之前的都是旧练法
+  const from = variantFrom(points);
+  const breaks = points.map((_, i) => i).filter(i => i > 0 && points[i].variantStart);
+  const segments = [0, ...breaks].map((start, k) => ({ start, end: k < breaks.length ? breaks[k] : points.length }));
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="重量变化图" style={{ display: 'block' }}>
       {ticks.map(v => (
@@ -66,11 +72,23 @@ export function LineChart({ points, selected, onSelect, width: W, height: H }: {
         <text key={'d' + i} x={x(p)} y={H - 6} textAnchor="middle" fontSize={12} fill="#8C969D">{monthDay(p.date)}</text>
       ))}
       {sel && <line x1={x(sel)} x2={x(sel)} y1={padT - 6} y2={padT + ih} stroke="#5C3BDB" strokeWidth={1.5} strokeDasharray="4 4" />}
-      <polyline points={points.map(p => `${x(p)},${y(p.total)}`).join(' ')} fill="none" stroke="#4A5157" strokeWidth={2} strokeLinejoin="round" />
+      {breaks.map(i => {
+        const bx = (x(points[i - 1]) + x(points[i])) / 2;
+        return (
+          <g key={'b' + i} data-testid="variant-break">
+            <line x1={bx} x2={bx} y1={padT - 6} y2={padT + ih} stroke="#A0A8AE" strokeWidth={1.5} strokeDasharray="4 4" />
+            <text x={bx} y={padT - 8} textAnchor="middle" fontSize={11} fill="#8C969D">换练法</text>
+          </g>
+        );
+      })}
+      {segments.map(({ start, end }) => (
+        <polyline key={'s' + start} data-segment={start} points={points.slice(start, end).map(p => `${x(p)},${y(p.total)}`).join(' ')}
+          fill="none" stroke={end <= from ? OLD : '#4A5157'} strokeWidth={2} strokeLinejoin="round" />
+      ))}
       {points.map((p, i) => (
-        <g key={p.sessionId + i} data-point={i} data-selected={i === selected} onClick={() => onSelect(i)} style={{ cursor: 'pointer' }}>
+        <g key={p.sessionId + i} data-point={i} data-selected={i === selected} data-muted={i < from} onClick={() => onSelect(i)} style={{ cursor: 'pointer' }}>
           {i === selected && <circle cx={x(p)} cy={y(p.total)} r={11} fill="none" stroke="#5C3BDB" strokeWidth={2} />}
-          <Marker outcome={p.outcome} x={x(p)} y={y(p.total)} />
+          <Marker outcome={p.outcome} x={x(p)} y={y(p.total)} muted={i < from} />
           <circle cx={x(p)} cy={y(p.total)} r={17} fill="transparent" />
         </g>
       ))}

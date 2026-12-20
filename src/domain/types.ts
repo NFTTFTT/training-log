@@ -41,6 +41,8 @@ export interface ExerciseEntry extends Omit<ExerciseTemplate, 'sets'> {
   plannedSets: number;
   status: 'pending' | 'active' | 'finished' | 'skipped';
   sets: SetRecord[]; feel: Feel | null; goal: Goal | null;
+  /** 从这次起换了练法（历史图里之前的点变灰）；老记录没有这个字段 */
+  variantStart?: boolean;
 }
 export interface Session {
   id: string; planId: string; planLetter: string; planName: string;
