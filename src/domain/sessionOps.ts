@@ -207,6 +207,11 @@ export function sessionComplete(s: Session): boolean {
   return s.entries.every(x => x.status === 'finished' || x.status === 'skipped');
 }
 
+/** 这次训练里做完的组数（所有动作加起来；递减组不另算） */
+export function doneSetCount(s: Session): number {
+  return s.entries.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0);
+}
+
 /** 中途加重默认从第几组起：6→4，4→3，3→2 */
 export function defaultStartSet(sets: number): number {
   return Math.floor(sets / 2) + 1;

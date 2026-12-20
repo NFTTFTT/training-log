@@ -2,12 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { db } from '../../data/db';
 import { keepScreenOn } from '../../data/device';
-import { computePrefill, getEquipment, saveSession } from '../../data/repo';
+import { computePrefill, deleteSession, getEquipment, saveSession } from '../../data/repo';
 import { bandCombos } from '../../domain/history';
 import { findReference } from '../../domain/prefill';
 import { makeBarbellLoad, makeDumbbellLoad } from '../../domain/load';
 import {
-  addDrop, addSet, applyLoad, completeSet, currentSetIndex, endSession, finishEntry, goToEntry, openEntry, removeDrop,
+  addDrop, addSet, applyLoad, completeSet, currentSetIndex, doneSetCount, endSession, finishEntry, goToEntry, openEntry, removeDrop,
   removeSet, reopenSet, sessionComplete, setPainPart, setReps, toggleFlag, toggleRp, updateDrop,
 } from '../../domain/sessionOps';
 import type { Equipment, EquipmentKind, Feel, Goal, Load, Session } from '../../domain/types';
@@ -18,6 +18,7 @@ import { useToast } from '../kit/Toast';
 import { CurrentSet } from './CurrentSet';
 import { ExerciseMenu } from './ExerciseMenu';
 import { FinishPanel } from './FinishPanel';
+import { LeaveDialog } from './LeaveDialog';
 import { Ledger } from './Ledger';
 import { LoadBar } from './LoadBar';
 import { LoadPanel } from './LoadPanel';
@@ -52,9 +53,10 @@ function useLiveSession(sessionId: string) {
   const saved = useRef<Session | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const generation = useRef(0);
+  const closed = useRef(false);   // 正在取消（或已经取消）：之后的改动不再显示、不再写库
 
   const commit = useCallback((next: Session) => {
-    if (next === live.current) return;
+    if (closed.current || next === live.current) return;
     live.current = next;
     setSession(next);
     const gen = generation.current;
@@ -109,11 +111,33 @@ function useLiveSession(sessionId: string) {
     return () => { alive = false; };
   }, [sessionId, ensureOpen]);
 
-  return { session, live, update, ensureOpen };
+  /**
+   * 取消这次训练：先不再接受改动，等排着的保存写完（删不掉时库里和画面一样），再整个删掉。
+   * 删掉了返回 true；删不掉时提示、恢复成可以接着练，返回 false。
+   */
+  const cancel = useCallback(async (): Promise<boolean> => {
+    closed.current = true;
+    await queue.current;
+    try {
+      await deleteSession(db, sessionId);
+      return true;
+    } catch (err) {
+      console.error(err);
+      closed.current = false;
+      toast(CANCEL_FAILED);
+      return false;
+    }
+  }, [sessionId, toast]);
+
+  return { session, live, update, ensureOpen, cancel };
 }
 
+const CANCEL_FAILED = '没取消成功，请再试一次';
+const CANCELLED = '这次训练已取消';
+
 export function TrainingScreen({ sessionId }: { sessionId: string }) {
-  const { session, live, update, ensureOpen } = useLiveSession(sessionId);
+  const { session, live, update, ensureOpen, cancel } = useLiveSession(sessionId);
+  const toast = useToast();
   const eq = useLiveQuery(() => getEquipment(db), []);
   const startedAt = session?.startedAt;
   const earlier = useLiveQuery(
@@ -122,6 +146,7 @@ export function TrainingScreen({ sessionId }: { sessionId: string }) {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [panel, setPanel] = useState<'none' | 'finish'>('none');
   const [loadPanel, setLoadPanel] = useState<LoadPanelState | null>(null);
   const [editing, setEditing] = useState<number | null>(null);   // 正在改的一组已经做完的组
@@ -206,6 +231,14 @@ export function TrainingScreen({ sessionId }: { sessionId: string }) {
     void ensureOpen(after.currentEntry);
   };
 
+  const cancelTraining = async () => {
+    setLeaving(false);
+    if (await cancel()) {
+      navigate({ name: 'home' });
+      toast(CANCELLED);
+    }
+  };
+
   const endToday = () => {
     setConfirmEnd(false);
     update(endSession);
@@ -216,7 +249,12 @@ export function TrainingScreen({ sessionId }: { sessionId: string }) {
     <div className={css.screen} data-testid="screen-train">
       <TrainingHeader
         session={session} index={e} menuOpen={menuOpen}
-        onBack={() => navigate({ name: 'home' })} onMenu={() => setMenuOpen(o => !o)}
+        onBack={() => {
+          if (session.status !== 'active') { navigate({ name: 'home' }); return; }
+          setMenuOpen(false);
+          setLeaving(true);
+        }}
+        onMenu={() => setMenuOpen(o => !o)}
         onPrev={() => goTo(e - 1)} onNext={() => goTo(e + 1)}
       />
       <Ledger
@@ -275,6 +313,15 @@ export function TrainingScreen({ sessionId }: { sessionId: string }) {
         <ExerciseMenu
           session={session} index={e} onPick={goTo} onClose={() => setMenuOpen(false)}
           onEnd={session.status === 'active' ? () => { setMenuOpen(false); setConfirmEnd(true); } : null}
+        />
+      )}
+      {leaving && (
+        <LeaveDialog
+          doneSets={doneSetCount(session)}
+          onStay={() => setLeaving(false)}
+          onKeep={() => { setLeaving(false); navigate({ name: 'home' }); }}
+          onCancelTraining={() => { void cancelTraining(); }}
+          armDelayMs={COMPLETE_LOCK_MS}
         />
       )}
       {confirmEnd && (

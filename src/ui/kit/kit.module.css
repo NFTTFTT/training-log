@@ -70,12 +70,14 @@
 /* 确认框 */
 .scrim { position: fixed; inset: 0; background: rgba(20, 23, 26, .32); display: grid; place-items: center; z-index: 90; padding: 16px; }
 .dialog { width: min(440px, 100%); background: var(--paper); border-radius: 16px; padding: 20px 20px 16px; box-shadow: 0 20px 50px rgba(20, 23, 26, .3); }
+.dialogWide { width: min(580px, 100%); }
 .dialogText { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 1.45; }
 .dialogDetail { font-size: 14px; color: var(--ink2); margin-bottom: 4px; }
-.dialogActions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .btnGhost { height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--rule); background: var(--paper); font-size: 15px; }
 .btnPrimary { height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--violet); color: #fff; font-size: 16px; font-weight: 700; }
 .btnDanger { height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--miss); color: #fff; font-size: 16px; font-weight: 700; }
+.btnDangerGhost { height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--miss); background: var(--paper); color: var(--miss); font-size: 15px; font-weight: 700; }
 
 /* 画面顶栏 */
 .pageHd { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--paper); border-bottom: 1px solid var(--rule); min-width: 0; }

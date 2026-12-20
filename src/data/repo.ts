@@ -49,6 +49,11 @@ export async function saveSession(d: TrainingDB, s: Session): Promise<void> {
   await d.sessions.put(s);
 }
 
+/** 取消训练：把这一次整个删掉 */
+export async function deleteSession(d: TrainingDB, id: string): Promise<void> {
+  await d.sessions.delete(id);
+}
+
 export async function startSession(d: TrainingDB, planId: string, now: number): Promise<Session> {
   const plan = await d.plans.get(planId);
   if (!plan) throw new Error('找不到这个计划：' + planId);
